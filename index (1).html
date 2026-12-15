@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkillSwap – Peer Skill Exchange &amp; Time-Credit Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+/* ==========================================================
+   SkillSwap – style.css
+   ========================================================== */
+:root {
+  --bg: #f3f5fb;
+  --surface: #ffffff;
+  --ink: #1a2040;
+  --muted: #6a7392;
+  --line: #e4e8f3;
+  --primary: #5b4bff;
+  --primary-2: #8a5cff;
+  --primary-soft: #eeecff;
+  --accent: #10b9a0;
+  --accent-soft: #dcf7f2;
+  --danger: #e5484d;
+  --danger-soft: #fdeaea;
+  --warn: #f2a20c;
+  --warn-soft: #fff4dc;
+  --ok: #17a56b;
+  --ok-soft: #dff6ea;
+  --radius: 16px;
+  --shadow: 0 1px 2px rgba(26, 32, 64, .05), 0 8px 24px rgba(26, 32, 64, .06);
+  --shadow-lg: 0 20px 50px rgba(26, 32, 64, .22);
+  --sidebar-w: 256px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p { margin: 0; }
+button { font-family: inherit; cursor: pointer; }
+.muted { color: var(--muted); }
+[hidden] { display: none !important; }
+
+/* ---------- Layout ---------- */
+.app { display: flex; min-height: 100vh; }
+.main { flex: 1; min-width: 0; margin-left: var(--sidebar-w); display: flex; flex-direction: column; }
+.content { padding: 26px 30px 60px; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; width: var(--sidebar-w);
+  background: linear-gradient(180deg, #151a3c 0%, #1f1a52 100%);
+  color: #cfd3f3; padding: 22px 16px; display: flex; flex-direction: column; z-index: 40;
+  transition: transform .25s ease;
+}
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 22px; }
+.logo {
+  width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  box-shadow: 0 8px 20px rgba(91, 75, 255, .45);
+}
+.brand-name { color: #fff; font-weight: 800; font-size: 20px; letter-spacing: -.3px; }
+.brand-sub { font-size: 11.5px; color: #98a0d6; }
+.nav { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  background: transparent; border: 0; color: #b9bfec; padding: 11px 14px; border-radius: 12px;
+  font-size: 14.5px; font-weight: 500; transition: .15s;
+}
+.nav-item .ico { width: 22px; text-align: center; }
+.nav-item:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.nav-item.active { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 8px 18px rgba(91, 75, 255, .35); }
+.sidebar-foot { margin-top: auto; }
+.foot-card {
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 14px; padding: 14px; font-size: 12.5px; display: flex; flex-direction: column; gap: 4px;
+}
+.foot-card strong { color: #fff; }
+.scrim { display: none; }
+
+/* ---------- Topbar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 14px;
+  padding: 12px 30px; background: rgba(243, 245, 251, .85); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.page-title { font-size: 18px; font-weight: 700; }
+.top-right { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.icon-btn { display: none; background: var(--surface); border: 1px solid var(--line); width: 40px; height: 40px; border-radius: 11px; font-size: 18px; }
+.roll-chip {
+  background: var(--surface); border: 1px dashed #c9cff0; color: var(--muted);
+  padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+}
+.roll-chip b { color: var(--primary); }
+.member-picker {
+  display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line);
+  padding: 6px 12px 6px 8px; border-radius: 14px; box-shadow: var(--shadow);
+}
+.mp-text { display: flex; flex-direction: column; line-height: 1.15; }
+.mp-text small { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.member-picker select { border: 0; background: transparent; font-weight: 700; font-size: 14.5px; padding: 0; outline: none; color: var(--ink); cursor: pointer; }
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%; display: inline-grid; place-items: center;
+  color: #fff; font-weight: 700; font-size: 13px; flex-shrink: 0;
+}
+.avatar.sm { width: 22px; height: 22px; font-size: 11px; }
+.balance-pill {
+  display: flex; align-items: baseline; gap: 6px; background: linear-gradient(135deg, #12b79e, #0a9f8a);
+  color: #fff; padding: 9px 16px; border-radius: 14px; font-weight: 800; font-size: 17px;
+  box-shadow: 0 8px 18px rgba(16, 185, 160, .3);
+}
+.balance-pill small { font-size: 11px; font-weight: 600; opacity: .9; }
+.balance-pill .coin { font-size: 15px; }
+.balance-pill.bump { animation: bump .5s ease; }
+@keyframes bump { 40% { transform: scale(1.08); } }
+
+/* ---------- Pages ---------- */
+.page { display: none; animation: fade .25s ease; }
+.page.active { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.page-head h1 { font-size: 26px; letter-spacing: -.4px; }
+.result-count { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+/* ---------- Hero / Roll ---------- */
+.hero {
+  display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: center;
+  background: linear-gradient(120deg, #3f2fd6 0%, #6b4bff 55%, #9b5cff 100%);
+  border-radius: 22px; padding: 34px; color: #fff; box-shadow: 0 24px 50px rgba(91, 75, 255, .3);
+  position: relative; overflow: hidden; margin-bottom: 22px;
+}
+.hero::after {
+  content: ''; position: absolute; width: 380px; height: 380px; right: -120px; top: -160px;
+  background: radial-gradient(circle, rgba(255, 255, 255, .22), transparent 65%);
+}
+.eyebrow { text-transform: uppercase; font-size: 11.5px; letter-spacing: 1.4px; font-weight: 700; opacity: .85; }
+.hero h1 { font-size: 36px; line-height: 1.12; letter-spacing: -.8px; margin: 8px 0 12px; font-weight: 800; }
+.hero p { opacity: .92; max-width: 520px; }
+.hero-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.roll-card {
+  background: rgba(255, 255, 255, .96); color: var(--ink); border-radius: 18px; padding: 22px; position: relative; z-index: 1;
+  box-shadow: 0 18px 40px rgba(20, 10, 90, .35);
+}
+.roll-card label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+.roll-display {
+  font-size: 34px; font-weight: 800; letter-spacing: -.5px; margin: 6px 0 14px; color: var(--primary);
+  word-break: break-all; line-height: 1.1;
+}
+.roll-display.empty-roll { color: #b5bbd8; font-size: 24px; }
+.roll-edit { display: flex; gap: 8px; margin-bottom: 8px; }
+.roll-edit input { flex: 1; min-width: 0; }
+.roll-card small { color: var(--muted); font-size: 12px; }
+
+/* ---------- Cards / Stats ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px; }
+.card-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+.card-head .card-title { margin: 0; }
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.stat::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c, var(--primary)); }
+.stat .label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.stat .value { font-size: 28px; font-weight: 800; letter-spacing: -.5px; margin-top: 2px; }
+.stat .value small { font-size: 13px; font-weight: 600; color: var(--muted); }
+.stat .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.two-col.wide-left { grid-template-columns: 420px 1fr; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; color: #3a4266; }
+.home-foot { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; }
+.hint { color: var(--muted); font-size: 13px; margin-top: -4px; }
+.formula { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14.5px; }
+.formula .eq { font-weight: 700; }
+.formula .ok-tag { margin-left: auto; background: var(--ok-soft); color: var(--ok); padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 12.5px; }
+.formula .bad-tag { margin-left: auto; background: var(--danger-soft); color: var(--danger); padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 12.5px; }
+
+/* ---------- Buttons / Forms ---------- */
+.btn {
+  border: 1px solid transparent; border-radius: 11px; padding: 10px 16px; font-weight: 600; font-size: 14px;
+  transition: .15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+}
+.btn.block { width: 100%; padding: 12px; font-size: 15px; }
+.btn.sm { padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; box-shadow: 0 6px 16px rgba(91, 75, 255, .3); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(91, 75, 255, .38); }
+.btn-ghost { background: #fff; border-color: var(--line); color: var(--ink); }
+.btn-ghost:hover { border-color: #c5cbea; background: #f8f9ff; }
+.btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #f6caca; }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn-ok { background: var(--ok-soft); color: var(--ok); border-color: #bde8d3; }
+.btn-ok:hover { background: var(--ok); color: #fff; }
+.btn-light { background: #fff; color: var(--primary); }
+.btn-light:hover { transform: translateY(-1px); }
+.btn-outline-light { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .6); }
+.btn-outline-light:hover { background: rgba(255, 255, 255, .15); }
+.btn-muted { background: #eef0f8; color: #8b93b2; border-color: #e1e5f2; }
+.btn:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(91, 75, 255, .35); outline-offset: 1px; }
+
+input, select {
+  width: 100%; font: inherit; color: var(--ink); background: #fff; border: 1px solid #d7dcf0; border-radius: 11px;
+  padding: 10px 12px; transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(91, 75, 255, .15); outline: none; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; min-width: 0; }
+.field label { font-size: 12.5px; font-weight: 600; color: #46507a; }
+.field.inline { flex-direction: row; align-items: center; margin: 0; }
+.field.inline select { width: auto; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 500; white-space: nowrap; padding-bottom: 10px; }
+.check input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+.filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; padding: 18px 20px 8px; }
+.filters .field { margin-bottom: 10px; min-width: 150px; }
+.filters .field.grow { flex: 1 1 260px; }
+.filters .btn, .filters .check { margin-bottom: 10px; }
+
+.slot-add { display: flex; gap: 8px; flex-wrap: wrap; }
+.slot-add input { flex: 1 1 190px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip { background: var(--primary-soft); color: var(--primary); font-size: 12.5px; font-weight: 600; padding: 5px 6px 5px 11px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
+.chip button { border: 0; background: rgba(91, 75, 255, .15); color: var(--primary); width: 18px; height: 18px; border-radius: 50%; line-height: 1; font-size: 13px; padding: 0; }
+.chip button:hover { background: var(--primary); color: #fff; }
+
+/* ---------- Offer cards ---------- */
+.offer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 18px; }
+.offer {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+  box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; transition: transform .18s, box-shadow .18s; position: relative;
+}
+.offer:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(26, 32, 64, .12); }
+.offer.is-full { background: #fafbfe; }
+.offer.is-full .offer-title, .offer.is-full .mentor-line { opacity: .65; }
+.offer-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.offer-title { font-size: 17px; font-weight: 700; letter-spacing: -.2px; line-height: 1.25; }
+.mentor-line { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13.5px; font-weight: 500; }
+.meta-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.meta { background: #f6f7fd; border-radius: 12px; padding: 8px 10px; text-align: center; }
+.meta b { display: block; font-size: 15px; }
+.meta span { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+.meta.cost b { color: var(--primary); }
+.stars { color: #f5b301; letter-spacing: 1px; }
+.slots-line { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-top: auto; }
+.slots-line .ok { color: var(--ok); font-weight: 700; }
+.slots-line .full { color: var(--danger); font-weight: 800; letter-spacing: .6px; }
+.badge { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.badge.cat { background: var(--primary-soft); color: var(--primary); }
+.lvl-Beginner { background: var(--ok-soft); color: var(--ok); }
+.lvl-Intermediate { background: var(--warn-soft); color: #b77700; }
+.lvl-Advanced { background: var(--danger-soft); color: var(--danger); }
+.st-Booked { background: var(--primary-soft); color: var(--primary); }
+.st-Completed { background: var(--ok-soft); color: var(--ok); }
+.st-Cancelled { background: #eceef6; color: #6b7392; }
+.tx-Booking { background: var(--danger-soft); color: var(--danger); }
+.tx-Refund { background: var(--warn-soft); color: #b77700; }
+.tx-Earning { background: var(--ok-soft); color: var(--ok); }
+
+.empty { text-align: center; padding: 34px 12px; color: var(--muted); }
+.empty-grid { grid-column: 1 / -1; background: var(--surface); border: 1px dashed #cfd5ee; border-radius: var(--radius); padding: 44px 16px; text-align: center; color: var(--muted); }
+
+/* ---------- Tables ---------- */
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.table td { padding: 13px 12px; border-bottom: 1px solid #eef0f8; vertical-align: middle; }
+.table tbody tr:hover { background: #fafbff; }
+.table tbody tr:last-child td { border-bottom: 0; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.pos { color: var(--ok); font-weight: 700; }
+.neg { color: var(--danger); font-weight: 700; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; color: #46507a; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.small-note { display: block; font-size: 11.5px; color: var(--muted); }
+.rate { display: inline-flex; gap: 2px; }
+.rate button { border: 0; background: transparent; font-size: 20px; line-height: 1; color: #d3d7ea; padding: 0 1px; transition: .1s; }
+.rate button:hover, .rate button:hover ~ button { color: #d3d7ea; }
+.rate:hover button { color: #f5b301; }
+.rate button:hover ~ button { color: #d3d7ea; }
+
+/* ---------- Tabs ---------- */
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab { border: 1px solid var(--line); background: #fff; padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 13.5px; color: var(--muted); }
+.tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tab em { font-style: normal; opacity: .7; margin-left: 4px; }
+
+/* ---------- Toasts ---------- */
+.toasts { position: fixed; top: 76px; right: 20px; z-index: 100; display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+.toast {
+  pointer-events: auto; background: #fff; border-radius: 13px; padding: 13px 16px; box-shadow: var(--shadow-lg);
+  border-left: 5px solid var(--primary); display: flex; gap: 10px; font-size: 14px; animation: slideIn .25s ease;
+}
+.toast.success { border-color: var(--ok); }
+.toast.error { border-color: var(--danger); }
+.toast.info { border-color: var(--primary); }
+.toast b { display: block; font-size: 13px; margin-bottom: 1px; }
+.toast.leaving { opacity: 0; transform: translateX(20px); transition: .25s; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Modal ---------- */
+.modal { position: fixed; inset: 0; background: rgba(15, 18, 50, .55); backdrop-filter: blur(3px); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.modal-card { background: #fff; border-radius: 20px; width: min(560px, 100%); max-height: 92vh; overflow-y: auto; padding: 26px; position: relative; box-shadow: var(--shadow-lg); animation: pop .2s ease; }
+@keyframes pop { from { opacity: 0; transform: scale(.96) translateY(8px); } to { opacity: 1; transform: none; } }
+.modal-x { position: absolute; top: 14px; right: 14px; border: 0; background: #f0f2fa; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; line-height: 1; color: var(--muted); }
+.modal-x:hover { background: #e3e7f6; }
+.modal h3 { font-size: 20px; letter-spacing: -.3px; margin-bottom: 4px; padding-right: 30px; }
+.modal .sub { color: var(--muted); font-size: 14px; margin-bottom: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.day-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 12px 0 6px; }
+.slot-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.slot {
+  border: 1.5px solid #d7dcf0; background: #fff; border-radius: 11px; padding: 8px 12px; font-weight: 600; font-size: 13.5px;
+  text-align: center; line-height: 1.25; transition: .12s; min-width: 92px;
+}
+.slot small { display: block; font-size: 10.5px; font-weight: 600; color: var(--ok); text-transform: uppercase; letter-spacing: .4px; }
+.slot:hover { border-color: var(--primary); }
+.slot.selected { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 6px 14px rgba(91, 75, 255, .35); }
+.slot.selected small { color: #e5e1ff; }
+.slot.taken { background: #f3f4fa; color: #a4abc8; border-style: dashed; }
+.slot.taken small { color: var(--danger); }
+.slot.taken.selected { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: none; }
+.slot.taken.selected small { color: #ffd9da; }
+.inline-error { background: var(--danger-soft); color: #b3262b; border: 1px solid #f6caca; padding: 10px 14px; border-radius: 11px; font-size: 13.5px; font-weight: 500; margin-top: 14px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 18px; justify-content: flex-end; flex-wrap: wrap; }
+.success-box { text-align: center; padding: 6px 0 2px; }
+.success-box .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); display: grid; place-items: center; font-size: 32px; margin: 0 auto 12px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; text-align: left; background: #f6f7fd; border-radius: 14px; padding: 14px 18px; margin: 14px 0 0; font-size: 14px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-weight: 600; text-align: right; }
+.refund-note { padding: 12px 14px; border-radius: 12px; background: var(--warn-soft); color: #8a5a00; font-size: 14px; margin: 12px 0 0; }
+.refund-note.full { background: var(--ok-soft); color: #0f7a4d; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .two-col, .two-col.wide-left { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .main { margin-left: 0; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: none; box-shadow: var(--shadow-lg); }
+  .scrim.show { display: block; position: fixed; inset: 0; background: rgba(15, 18, 50, .5); z-index: 35; }
+  .icon-btn { display: grid; place-items: center; }
+  .topbar { padding: 10px 16px; }
+  .content { padding: 18px 16px 50px; }
+  .hero { padding: 24px 20px; }
+  .hero h1 { font-size: 28px; }
+}
+@media (max-width: 760px) {
+  .rtable thead { display: none; }
+  .rtable, .rtable tbody, .rtable tr, .rtable td { display: block; width: 100%; }
+  .rtable tr { border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; padding: 6px 14px; background: #fff; }
+  .rtable td { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 7px 0; border: 0; text-align: right; }
+  .rtable td::before { content: attr(data-label); font-weight: 600; color: var(--muted); text-align: left; font-size: 12.5px; flex-shrink: 0; }
+  .rtable td.num { text-align: right; }
+  .rtable .actions { justify-content: flex-end; }
+  .rtable tbody tr:hover { background: #fff; }
+}
+@media (max-width: 560px) {
+  .page-title { font-size: 16px; }
+  .top-right { gap: 8px; }
+  .roll-chip { display: none; }
+  .mp-text small { display: none; }
+  .balance-pill { padding: 7px 12px; font-size: 15px; }
+  .form-row, .summary { grid-template-columns: 1fr; }
+  .roll-display { font-size: 28px; }
+  .toasts { top: 68px; right: 16px; }
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="30" height="30"><path d="M7 12h14l-4-4M25 20H11l4 4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">SkillSwap</div>
+        <div class="brand-sub">Time-Credit Exchange</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="navList">
+      <button class="nav-item active" data-action="nav" data-page="home"><span class="ico">🏠</span>Home</button>
+      <button class="nav-item" data-action="nav" data-page="market"><span class="ico">🛒</span>Skill Marketplace</button>
+      <button class="nav-item" data-action="nav" data-page="wallet"><span class="ico">👛</span>Credit Wallet</button>
+      <button class="nav-item" data-action="nav" data-page="sessions"><span class="ico">📅</span>My Sessions</button>
+      <button class="nav-item" data-action="nav" data-page="mentor"><span class="ico">🎓</span>Mentor Desk</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="foot-card">
+        <strong>Every member starts with 10 credits.</strong>
+        <span>Learn to spend credits. Teach to earn them.</span>
+      </div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" data-action="toggle-sidebar"></div>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" data-action="toggle-sidebar" aria-label="Toggle menu">☰</button>
+      <h2 class="page-title" id="pageTitle">Home</h2>
+
+      <div class="top-right">
+        <div class="roll-chip" id="rollChip" title="Student roll number"></div>
+
+        <label class="member-picker" for="memberSelect">
+          <span class="avatar" id="memberAvatar">A</span>
+          <span class="mp-text">
+            <small>Current member</small>
+            <select id="memberSelect" aria-label="Current member"></select>
+          </span>
+        </label>
+
+        <div class="balance-pill" id="balancePill" title="Current credit balance">
+          <span class="coin">◎</span><span id="balanceValue">10</span><small>credits</small>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" id="view">
+
+      <!-- ================= HOME ================= -->
+      <section class="page active" id="page-home">
+        <div class="hero">
+          <div class="hero-text">
+            <span class="eyebrow">Peer skill exchange</span>
+            <h1>Teach what you know.<br>Learn what you love.</h1>
+            <p>SkillSwap lets students trade time instead of money. Mentor a session to earn credits, then spend them to learn something new from a peer.</p>
+            <div class="hero-actions">
+              <button class="btn btn-light" data-action="nav" data-page="market">Browse skills</button>
+              <button class="btn btn-outline-light" data-action="nav" data-page="mentor">Offer a skill</button>
+            </div>
+          </div>
+
+          <div class="roll-card">
+            <label for="rollInput">Student Roll Number</label>
+            <div class="roll-display" id="rollDisplay">—</div>
+            <div class="roll-edit">
+              <input id="rollInput" type="text" maxlength="20" placeholder="Enter your roll number" autocomplete="off">
+              <button class="btn btn-primary" data-action="save-roll">Save</button>
+            </div>
+            <small>Editable at any time. Saved in this browser.</small>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="homeStats"></div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3 class="card-title">How SkillSwap works</h3>
+            <ol class="steps">
+              <li><b>Pick a member</b> from the top bar. No login is needed.</li>
+              <li><b>Browse the marketplace</b> and book a free time slot with credits.</li>
+              <li><b>Mentor others</b> from the Mentor Desk. Completed sessions earn you credits.</li>
+              <li><b>Cancel in time.</b> 2+ hours ahead refunds 100%, otherwise 50% (rounded down).</li>
+              <li><b>Rate completed sessions</b> to update the mentor's average rating.</li>
+            </ol>
+          </div>
+          <div class="card">
+            <h3 class="card-title">Member overview</h3>
+            <div class="table-wrap">
+              <table class="table rtable">
+                <thead><tr><th>Member</th><th>Balance</th><th>Active bookings</th><th>Offers</th></tr></thead>
+                <tbody id="homeMembers"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-foot">
+          <button class="btn btn-ghost" data-action="reset-data">Reset demo data</button>
+          <span class="muted">Restores the 5 demo members, 15 offers and clears all bookings and transactions.</span>
+        </div>
+      </section>
+
+      <!-- ================= MARKETPLACE ================= -->
+      <section class="page" id="page-market">
+        <div class="page-head">
+          <div>
+            <h1>Skill Marketplace</h1>
+            <p class="muted">Find a peer mentor and spend your credits on a session.</p>
+          </div>
+          <div class="result-count" id="resultCount"></div>
+        </div>
+
+        <div class="filters card">
+          <div class="field grow">
+            <label for="searchInput">Search</label>
+            <input id="searchInput" type="search" placeholder="Search by skill title or mentor name…" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="categoryFilter">Category</label>
+            <select id="categoryFilter"></select>
+          </div>
+          <div class="field">
+            <label for="levelFilter">Level</label>
+            <select id="levelFilter"></select>
+          </div>
+          <div class="field">
+            <label for="sortSelect">Sort by</label>
+            <select id="sortSelect">
+              <option value="default">Default order</option>
+              <option value="cost-asc">Credit cost: low to high</option>
+              <option value="cost-desc">Credit cost: high to low</option>
+              <option value="rating-desc">Rating: high to low</option>
+              <option value="rating-asc">Rating: low to high</option>
+            </select>
+          </div>
+          <label class="check"><input type="checkbox" id="availableOnly"> Open slots only</label>
+          <button class="btn btn-ghost" data-action="clear-filters">Clear</button>
+        </div>
+
+        <div class="offer-grid" id="offerGrid"></div>
+      </section>
+
+      <!-- ================= WALLET ================= -->
+      <section class="page" id="page-wallet">
+        <div class="page-head">
+          <div>
+            <h1>Credit Wallet</h1>
+            <p class="muted" id="walletOwner"></p>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="walletStats"></div>
+
+        <div class="card formula" id="walletFormula"></div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">Transaction history</h3>
+            <div class="field inline">
+              <label for="txFilter">Type</label>
+              <select id="txFilter">
+                <option>All</option><option>Booking</option><option>Refund</option><option>Earning</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table rtable">
+              <thead>
+                <tr><th>Transaction ID</th><th>Date &amp; time</th><th>Type</th><th class="num">Credits</th><th>Booking ID</th><th>Description</th></tr>
+              </thead>
+              <tbody id="txBody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="txEmpty" hidden>No transactions yet for this member.</div>
+        </div>
+      </section>
+
+      <!-- ================= MY SESSIONS ================= -->
+      <section class="page" id="page-sessions">
+        <div class="page-head">
+          <div>
+            <h1>My Sessions</h1>
+            <p class="muted" id="sessionsOwner"></p>
+          </div>
+        </div>
+
+        <div class="tabs" id="sessionTabs"></div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="table rtable">
+              <thead>
+                <tr><th>Booking ID</th><th>Skill</th><th>Mentor</th><th>Date &amp; time</th><th>Duration</th><th class="num">Credits paid</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="sessionsBody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="sessionsEmpty" hidden></div>
+        </div>
+        <p class="hint">Cancellation: 2+ hours before start refunds 100%. Under 2 hours refunds 50% rounded down (3 → 1, 5 → 2). Ratings unlock once a session is completed.</p>
+      </section>
+
+      <!-- ================= MENTOR DESK ================= -->
+      <section class="page" id="page-mentor">
+        <div class="page-head">
+          <div>
+            <h1>Mentor Desk</h1>
+            <p class="muted" id="mentorOwner"></p>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="mentorStats"></div>
+
+        <div class="two-col wide-left">
+          <form class="card" id="offerForm" novalidate>
+            <h3 class="card-title">Create a skill offer</h3>
+
+            <div class="field">
+              <label for="offTitle">Skill title</label>
+              <input id="offTitle" type="text" maxlength="60" placeholder="e.g. Intro to SQL" autocomplete="off">
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="offCategory">Category</label><select id="offCategory"></select></div>
+              <div class="field"><label for="offLevel">Level</label><select id="offLevel"></select></div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="offDuration">Duration</label>
+                <select id="offDuration"><option value="30">30 minutes</option><option value="60">60 minutes</option></select>
+              </div>
+              <div class="field">
+                <label for="offCost">Credit cost (1–5)</label>
+                <select id="offCost"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="slotInput">Available time slots (within the next 7 days, at least 2)</label>
+              <div class="slot-add">
+                <input id="slotInput" type="datetime-local">
+                <button type="button" class="btn btn-ghost" data-action="add-slot">Add slot</button>
+                <button type="button" class="btn btn-ghost" data-action="auto-slots">Auto-fill 4</button>
+              </div>
+              <div class="chips" id="slotList"></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary block">Publish offer</button>
+          </form>
+
+          <div class="card">
+            <h3 class="card-title">My offers</h3>
+            <div class="table-wrap">
+              <table class="table rtable">
+                <thead><tr><th>Skill</th><th>Level</th><th>Duration</th><th class="num">Cost</th><th>Rating</th><th>Slots</th></tr></thead>
+                <tbody id="myOffersBody"></tbody>
+              </table>
+            </div>
+            <div class="empty" id="myOffersEmpty" hidden>You have not published any offers yet.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Sessions booked with me</h3>
+          <div class="table-wrap">
+            <table class="table rtable">
+              <thead><tr><th>Booking ID</th><th>Learner</th><th>Skill</th><th>Date &amp; time</th><th class="num">Credits</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="incomingBody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="incomingEmpty" hidden>No learners have booked your sessions yet.</div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<!-- Modal -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <button class="modal-x" data-action="close-modal" aria-label="Close">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================
+   SkillSwap – script.js
+   Vanilla JS + LocalStorage. No frameworks, no backend.
+   ========================================================== */
+'use strict';
+(function () {
+
+  /* ---------------------------------------------------------
+     CONSTANTS
+  --------------------------------------------------------- */
+  const KEY = 'skillswap.v2';
+  const START_CREDITS = 10;
+  const MAX_ACTIVE = 3;
+  const MIN = 60 * 1000;
+  const HOUR = 60 * MIN;
+  const DAY = 24 * HOUR;
+  const FULL_REFUND_WINDOW = 2 * HOUR;
+
+  const CATEGORIES = ['Programming', 'Design', 'Music', 'Languages', 'Fitness', 'Cooking', 'Business', 'Photography'];
+  const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+  const MEMBERS = [
+    { id: 'm1', name: 'Aarav',  color: '#5b4bff' },
+    { id: 'm2', name: 'Riya',   color: '#e0559b' },
+    { id: 'm3', name: 'Rahul',  color: '#10b9a0' },
+    { id: 'm4', name: 'Priya',  color: '#f2a20c' },
+    { id: 'm5', name: 'Ananya', color: '#3b8bf2' }
+  ];
+  const PAGE_TITLES = { home: 'Home', market: 'Skill Marketplace', wallet: 'Credit Wallet', sessions: 'My Sessions', mentor: 'Mentor Desk' };
+
+  // title, mentor index, category, level, duration, cost, seed avg rating, seed rating count, [slot count]
+  const OFFER_DEFS = [
+    ['Python for Beginners',           0, 'Programming',  'Beginner',     60, 3, 4.6, 12],
+    ['UI Design with Figma',           1, 'Design',       'Intermediate', 60, 4, 4.8,  9],
+    ['Guitar Basics',                  2, 'Music',        'Beginner',     30, 2, 4.3, 14],
+    ['Spoken French Starter',          3, 'Languages',    'Beginner',     30, 2, 4.5,  8],
+    ['Excel Dashboards',               4, 'Business',     'Intermediate', 60, 3, 4.4, 11],
+    ['JavaScript DOM Mastery',         0, 'Programming',  'Advanced',     60, 5, 4.9,  7],
+    ['Portrait Photography',           1, 'Photography',  'Intermediate', 60, 4, 4.7, 10],
+    ['Home Workout Planning',          2, 'Fitness',      'Beginner',     30, 1, 4.2, 15],
+    ['Public Speaking Confidence',     3, 'Business',     'Intermediate', 60, 3, 4.6, 13],
+    ['Classical Piano Technique',      4, 'Music',        'Advanced',     60, 5, 4.9,  6],
+    ['Italian Home Cooking',           0, 'Cooking',      'Beginner',     30, 2, 4.1,  9],
+    ['Data Structures Crash Course',   1, 'Programming',  'Advanced',     60, 5, 4.8, 12],
+    ['Everyday English Conversation',  2, 'Languages',    'Intermediate', 30, 2, 4.4, 10],
+    ['Logo and Brand Basics',          3, 'Design',       'Beginner',     30, 1, 4.0,  5],
+    ['Yoga for Stress Relief',         4, 'Fitness',      'Beginner',     30, 1, 4.5,  8, 2]
+  ];
+
+  /* ---------------------------------------------------------
+     STATE
+  --------------------------------------------------------- */
+  let S = null;                                   // persisted state
+  const F = { q: '', category: 'all', level: 'all', sort: 'default', available: false };
+  let sessionTab = 'All';
+  let txType = 'All';
+  let page = 'home';
+  let draftSlots = [];                            // mentor form (not persisted)
+  let bookCtx = null;                             // booking modal context
+  let cancelCtx = null;                           // cancel modal context
+
+  /* ---------------------------------------------------------
+     SMALL HELPERS
+  --------------------------------------------------------- */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const fail = msg => ({ ok: false, msg });
+
+  function fmtDateTime(ts) {
+    return new Date(ts).toLocaleString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true });
+  }
+  function fmtFull(ts) {
+    return new Date(ts).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+  }
+  function fmtDay(ts) {
+    return new Date(ts).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' });
+  }
+  function fmtTime(ts) {
+    return new Date(ts).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+  }
+  function fmtIn(ms) {
+    if (ms <= 0) return 'already started';
+    const m = Math.round(ms / MIN);
+    if (m < 60) return 'in ' + m + ' min';
+    const h = Math.floor(m / 60), r = m % 60;
+    if (h < 48) return 'in ' + h + 'h' + (r ? ' ' + r + 'm' : '');
+    return 'in ' + Math.round(h / 24) + ' days';
+  }
+  function toLocalInput(ts) {
+    const d = new Date(ts - new Date(ts).getTimezoneOffset() * MIN);
+    return d.toISOString().slice(0, 16);
+  }
+  function starsHtml(avg) {
+    const full = Math.round(avg);
+    return '<span class="stars" aria-hidden="true">' + '★'.repeat(full) + '<span style="color:#d3d7ea">' + '★'.repeat(5 - full) + '</span></span>';
+  }
+
+  /* ---------------------------------------------------------
+     STORAGE
+  --------------------------------------------------------- */
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && d.version === 2 && Array.isArray(d.offers)) return d;
+      }
+    } catch (e) { /* fall through to seed */ }
+    return seed();
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); }
+    catch (e) { toast('error', 'Storage unavailable', 'Your changes could not be saved in this browser.'); }
+  }
+
+  /* ---------------------------------------------------------
+     SEED DATA
+  --------------------------------------------------------- */
+  function roundUp5(ts) { return Math.ceil(ts / (5 * MIN)) * (5 * MIN); }
+
+  function mentorConflict(mentorId, start, dur) {
+    return S.offers.some(o => o.mentorId === mentorId &&
+      o.slots.some(s => s.start < start + dur * MIN && start < s.start + o.duration * MIN));
+  }
+
+  function seed() {
+    const keepRoll = S && S.rollNo ? S.rollNo : '';
+    S = {
+      version: 2,
+      rollNo: keepRoll,
+      currentMemberId: 'm1',
+      members: MEMBERS.map(m => Object.assign({}, m)),
+      offers: [], bookings: [], transactions: [],
+      counters: { offer: 0, booking: 1000, tx: 0, slot: 0 }
+    };
+    const now = Date.now();
+    const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+
+    OFFER_DEFS.forEach((d, i) => {
+      const [title, mi, category, level, duration, cost, avg, count, slotCount] = d;
+      const offer = {
+        id: 'o' + (++S.counters.offer), title, mentorId: MEMBERS[mi].id, category, level, duration, cost,
+        ratingTotal: Math.round(avg * count), ratingCount: count, slots: []
+      };
+      S.offers.push(offer);
+      const add = start => {
+        let t = start, guard = 0;
+        while (mentorConflict(offer.mentorId, t, duration) && guard++ < 48) t += 30 * MIN;
+        offer.slots.push({ id: 's' + (++S.counters.slot), start: t, bookingId: null });
+      };
+      // a couple of near-term slots so the "less than 2 hours" refund rule is easy to demo
+      if (!slotCount && i % 3 === 0) add(roundUp5(now + 90 * MIN));
+      if (!slotCount && i % 4 === 1) add(roundUp5(now + 4 * HOUR));
+      const total = slotCount || 5;
+      for (let k = 0; offer.slots.length < total; k++) {
+        const day = ((i + 2 * k) % 7) + 1;
+        const hour = 9 + ((i + k) % 9);
+        const minute = duration === 30 && k % 2 ? 30 : 0;
+        const dt = new Date(midnight); dt.setDate(dt.getDate() + day); dt.setHours(hour, minute, 0, 0);
+        add(dt.getTime());
+      }
+      offer.slots.sort((a, b) => a.start - b.start);
+    });
+
+    // A few existing bookings by other members so "occupied" slots exist from the start.
+    const seedBook = (learner, offerIdx, slotIdx) => {
+      const o = S.offers[offerIdx];
+      const sl = o.slots.filter(s => s.start > now + 3 * HOUR)[slotIdx];
+      if (sl) bookSession(learner, o.id, sl.id, true);
+    };
+    seedBook('m2', 0, 1);
+    seedBook('m3', 1, 1);
+    seedBook('m4', 5, 1);
+    // Yoga (offer 15) has only 2 slots, both booked -> demonstrates FULLY BOOKED
+    S.offers[14].slots.forEach((sl, idx) => bookSession(idx === 0 ? 'm3' : 'm4', 'o15', sl.id, true));
+
+    save();
+    return S;
+  }
+
+  /* ---------------------------------------------------------
+     DOMAIN HELPERS
+  --------------------------------------------------------- */
+  const member = id => S.members.find(m => m.id === id);
+  const mentorName = id => (member(id) || { name: 'Unknown' }).name;
+  const current = () => member(S.currentMemberId);
+  const offerOf = id => S.offers.find(o => o.id === id);
+  const openSlotCount = o => o.slots.filter(s => !s.bookingId && s.start > Date.now()).length;
+  const avgRating = o => (o.ratingCount ? o.ratingTotal / o.ratingCount : 0);
+  const activeBookings = mid => S.bookings.filter(b => b.learnerId === mid && b.status === 'Booked');
+
+  function avatar(m, small) {
+    return '<span class="avatar' + (small ? ' sm' : '') + '" style="background:' + m.color + '">' + esc(m.name[0]) + '</span>';
+  }
+
+  /* ---- Ledger ---- */
+  function addTx(memberId, type, amount, bookingId, description) {
+    S.counters.tx++;
+    const t = {
+      id: 'TX-' + String(S.counters.tx).padStart(4, '0'),
+      memberId, ts: Date.now(), type, amount, bookingId, description
+    };
+    S.transactions.push(t);
+    return t;
+  }
+  // Balance is always derived from the ledger:
+  // 10 + Earnings + Refunds - Booking deductions
+  function walletStats(mid) {
+    const tx = S.transactions.filter(t => t.memberId === mid);
+    const sum = type => tx.filter(t => t.type === type).reduce((a, t) => a + t.amount, 0);
+    const earned = sum('Earning'), refunds = sum('Refund'), spent = sum('Booking');
+    return { earned, refunds, spent, balance: START_CREDITS + earned + refunds - spent, count: tx.length };
+  }
+
+  /* ---- Booking ---- */
+  function bookSession(learnerId, offerId, slotId, silent) {
+    const offer = offerOf(offerId);
+    if (!offer) return fail('This offer no longer exists.');
+    const slot = offer.slots.find(s => s.id === slotId);
+    if (!slot) return fail('Please select a time slot before confirming.');
+
+    // 1. Own offer
+    if (offer.mentorId === learnerId) return fail('You cannot book your own offer.');
+    // 2. Occupied slot
+    if (slot.bookingId) return fail('This slot is already booked by another learner. Please choose a different slot.');
+    if (slot.start <= Date.now() && !silent) return fail('This slot has already started. Please choose a later slot.');
+    // 3. Maximum bookings
+    const active = activeBookings(learnerId);
+    if (active.length >= MAX_ACTIVE) return fail('Maximum bookings reached: you already have ' + MAX_ACTIVE + ' active bookings. Cancel or complete one first.');
+    // 4. Overlapping sessions
+    const end = slot.start + offer.duration * MIN;
+    const clash = active.find(b => b.start < end && slot.start < b.start + b.duration * MIN);
+    if (clash) return fail('Time overlap: you already have "' + clash.title + '" (' + clash.id + ') on ' + fmtDateTime(clash.start) + '.');
+    // 5. Insufficient credits
+    const bal = walletStats(learnerId).balance;
+    if (bal < offer.cost) return fail('Insufficient credits: this session costs ' + plural(offer.cost, 'credit') + ' but your balance is ' + bal + '.');
+
+    // Success: deduct, record, occupy
+    S.counters.booking++;
+    const id = 'BK-' + S.counters.booking;
+    const booking = {
+      id, offerId: offer.id, slotId: slot.id, learnerId, mentorId: offer.mentorId,
+      title: offer.title, start: slot.start, duration: offer.duration, cost: offer.cost,
+      status: 'Booked', createdAt: Date.now(), refund: 0, rating: null
+    };
+    S.bookings.push(booking);
+    slot.bookingId = id;
+    addTx(learnerId, 'Booking', offer.cost, id, 'Booked "' + offer.title + '" with ' + mentorName(offer.mentorId));
+    save();
+    return { ok: true, booking };
+  }
+
+  function refundFor(b) {
+    const full = b.start - Date.now() >= FULL_REFUND_WINDOW;
+    return { full, amount: full ? b.cost : Math.floor(b.cost / 2) };
+  }
+
+  function cancelBooking(id) {
+    const b = S.bookings.find(x => x.id === id);
+    if (!b) return fail('Booking not found.');
+    if (b.status === 'Completed') return fail('Completed sessions cannot be cancelled.');
+    if (b.status === 'Cancelled') return fail('This session has already been cancelled.');
+    const r = refundFor(b);
+    b.status = 'Cancelled';
+    b.cancelledAt = Date.now();
+    b.refund = r.amount;
+    const offer = offerOf(b.offerId);
+    const slot = offer && offer.slots.find(s => s.id === b.slotId);
+    if (slot) slot.bookingId = null;                       // free the slot
+    if (r.amount > 0) {
+      addTx(b.learnerId, 'Refund', r.amount, b.id,
+        (r.full ? '100% refund' : '50% refund') + ' for cancelled "' + b.title + '"');
+    }
+    save();
+    return { ok: true, booking: b, refund: r };
+  }
+
+  function completeBooking(id) {
+    const b = S.bookings.find(x => x.id === id);
+    if (!b) return fail('Booking not found.');
+    if (b.status === 'Completed') return fail('This session is already completed.');
+    if (b.status === 'Cancelled') return fail('Cancelled sessions cannot be completed.');
+    b.status = 'Completed';
+    b.completedAt = Date.now();
+    addTx(b.mentorId, 'Earning', b.cost, b.id, 'Earned for teaching "' + b.title + '" to ' + mentorName(b.learnerId));
+    save();
+    return { ok: true, booking: b };
+  }
+
+  function rateBooking(id, value) {
+    const b = S.bookings.find(x => x.id === id);
+    if (!b) return fail('Booking not found.');
+    if (b.status !== 'Completed') return fail('You can rate a session only after it is completed.');
+    if (b.rating) return fail('You have already rated this session.');
+    if (!Number.isInteger(value) || value < 1 || value > 5) return fail('Rating must be a whole number from 1 to 5.');
+    b.rating = value;
+    const o = offerOf(b.offerId);
+    if (o) { o.ratingTotal += value; o.ratingCount += 1; }
+    save();
+    return { ok: true, booking: b };
+  }
+
+  function createOffer(data) {
+    const t = data.title.trim();
+    if (t.length < 3) return fail('Skill title must be at least 3 characters.');
+    if (!CATEGORIES.includes(data.category)) return fail('Please choose a category.');
+    if (!LEVELS.includes(data.level)) return fail('Please choose a level.');
+    if (![30, 60].includes(data.duration)) return fail('Duration must be 30 or 60 minutes.');
+    if (!(data.cost >= 1 && data.cost <= 5)) return fail('Credit cost must be between 1 and 5.');
+    if (draftSlots.length < 2) return fail('Add at least 2 available time slots.');
+    S.counters.offer++;
+    const offer = {
+      id: 'o' + S.counters.offer, title: t, mentorId: S.currentMemberId, category: data.category,
+      level: data.level, duration: data.duration, cost: data.cost, ratingTotal: 0, ratingCount: 0,
+      slots: draftSlots.slice().sort((a, b) => a - b).map(start => ({ id: 's' + (++S.counters.slot), start, bookingId: null }))
+    };
+    S.offers.push(offer);
+    save();
+    return { ok: true, offer };
+  }
+
+  /* ---------------------------------------------------------
+     TOASTS & MODAL
+  --------------------------------------------------------- */
+  function toast(type, title, text) {
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    el.innerHTML = '<div><b>' + esc(title) + '</b>' + (text ? esc(text) : '') + '</div>';
+    $('#toasts').appendChild(el);
+    const kill = () => { el.classList.add('leaving'); setTimeout(() => el.remove(), 260); };
+    setTimeout(kill, type === 'error' ? 6000 : 4200);
+    el.addEventListener('click', kill);
+  }
+  function openModal(html) { $('#modalBody').innerHTML = html; $('#modal').hidden = false; }
+  function closeModal() { $('#modal').hidden = true; $('#modalBody').innerHTML = ''; bookCtx = null; cancelCtx = null; }
+
+  /* ---------------------------------------------------------
+     RENDER: TOP BAR
+  --------------------------------------------------------- */
+  function renderTopbar() {
+    const m = current();
+    const sel = $('#memberSelect');
+    if (!sel.options.length) {
+      sel.innerHTML = S.members.map(x => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join('');
+    }
+    sel.value = m.id;
+    const av = $('#memberAvatar');
+    av.textContent = m.name[0]; av.style.background = m.color;
+
+    const bal = walletStats(m.id).balance;
+    const val = $('#balanceValue');
+    if (val.textContent !== String(bal)) {
+      val.textContent = bal;
+      const pill = $('#balancePill');
+      pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump');
+    }
+    $('#rollChip').innerHTML = 'Roll No: <b>' + (S.rollNo ? esc(S.rollNo) : 'not set') + '</b>';
+    $('#pageTitle').textContent = PAGE_TITLES[page];
+  }
+
+  /* ---------------------------------------------------------
+     RENDER: HOME
+  --------------------------------------------------------- */
+  function renderHome() {
+    const rd = $('#rollDisplay');
+    rd.textContent = S.rollNo || 'Not set yet';
+    rd.classList.toggle('empty-roll', !S.rollNo);
+    if (document.activeElement !== $('#rollInput')) $('#rollInput').value = S.rollNo;
+
+    const totalOpen = S.offers.reduce((a, o) => a + openSlotCount(o), 0);
+    const activeAll = S.bookings.filter(b => b.status === 'Booked').length;
+    $('#homeStats').innerHTML = [
+      ['Members', S.members.length, 'demo users', '#5b4bff'],
+      ['Skill offers', S.offers.length, 'in the marketplace', '#8a5cff'],
+      ['Open slots', totalOpen, 'available to book', '#10b9a0'],
+      ['Active bookings', activeAll, 'across all members', '#f2a20c']
+    ].map(s => '<div class="stat" style="--c:' + s[3] + '"><div class="label">' + s[0] + '</div><div class="value">' + s[1] + '</div><div class="sub">' + s[2] + '</div></div>').join('');
+
+    $('#homeMembers').innerHTML = S.members.map(m => {
+      const w = walletStats(m.id);
+      return '<tr>' +
+        '<td data-label="Member"><span style="display:inline-flex;align-items:center;gap:8px">' + avatar(m, true) + '<b>' + esc(m.name) + '</b>' + (m.id === S.currentMemberId ? ' <span class="badge st-Booked">You</span>' : '') + '</span></td>' +
+        '<td data-label="Balance"><b>' + w.balance + '</b> credits</td>' +
+        '<td data-label="Active bookings">' + activeBookings(m.id).length + ' / ' + MAX_ACTIVE + '</td>' +
+        '<td data-label="Offers">' + S.offers.filter(o => o.mentorId === m.id).length + '</td></tr>';
+    }).join('');
+  }
+
+  /* ---------------------------------------------------------
+     RENDER: MARKETPLACE
+  --------------------------------------------------------- */
+  function filteredOffers() {
+    let list = S.offers.slice();
+    const q = F.q.trim().toLowerCase();
+    if (q) list = list.filter(o => o.title.toLowerCase().includes(q) || mentorName(o.mentorId).toLowerCase().includes(q));
+    if (F.category !== 'all') list = list.filter(o => o.category === F.category);
+    if (F.level !== 'all') list = list.filter(o => o.level === F.level);
+    if (F.available) list = list.filter(o => openSlotCount(o) > 0);
+    switch (F.sort) {
+      case 'cost-asc':    list.sort((a, b) => a.cost - b.cost || avgRating(b) - avgRating(a)); break;
+      case 'cost-desc':   list.sort((a, b) => b.cost - a.cost || avgRating(b) - avgRating(a)); break;
+      case 'rating-desc': list.sort((a, b) => avgRating(b) - avgRating(a) || a.cost - b.cost); break;
+      case 'rating-asc':  list.sort((a, b) => avgRating(a) - avgRating(b) || a.cost - b.cost); break;
+    }
+    return list;
+  }
+
+  function renderMarket() {
+    const list = filteredOffers();
+    $('#resultCount').textContent = 'Showing ' + list.length + ' of ' + S.offers.length + ' offers';
+    if (!list.length) {
+      $('#offerGrid').innerHTML = '<div class="empty-grid"><b>No offers match your filters.</b><br>Try a different search term or clear the filters.</div>';
+      return;
+    }
+    const cur = S.currentMemberId;
+    $('#offerGrid').innerHTML = list.map(o => {
+      const open = openSlotCount(o);
+      const m = member(o.mentorId);
+      const avg = avgRating(o);
+      let btn;
+      if (o.mentorId === cur) btn = '<button class="btn btn-muted block" data-action="blocked" data-reason="own">Your offer</button>';
+      else if (open === 0) btn = '<button class="btn btn-muted block" data-action="blocked" data-reason="full">Fully booked</button>';
+      else btn = '<button class="btn btn-primary block" data-action="open-book" data-id="' + o.id + '">Book a session</button>';
+      return '<article class="offer' + (open === 0 ? ' is-full' : '') + '">' +
+        '<div class="offer-top"><span class="badge cat">' + esc(o.category) + '</span><span class="badge lvl-' + o.level + '">' + o.level + '</span></div>' +
+        '<h3 class="offer-title">' + esc(o.title) + '</h3>' +
+        '<div class="mentor-line">' + avatar(m, true) + 'Mentor: ' + esc(m.name) + '</div>' +
+        '<div class="meta-row">' +
+          '<div class="meta"><b>' + o.duration + ' min</b><span>Duration</span></div>' +
+          '<div class="meta cost"><b>' + o.cost + ' cr</b><span>Cost</span></div>' +
+          '<div class="meta"><b>' + (o.ratingCount ? avg.toFixed(1) : 'New') + '</b><span>' + (o.ratingCount ? 'Rating' : 'No ratings') + '</span></div>' +
+        '</div>' +
+        '<div class="slots-line">' +
+          '<span>' + starsHtml(avg) + ' <span class="muted">(' + o.ratingCount + ')</span></span>' +
+          (open > 0 ? '<span class="ok">' + plural(open, 'open slot') + '</span>' : '<span class="full">FULLY BOOKED</span>') +
+        '</div>' + btn + '</article>';
+    }).join('');
+  }
+
+  /* ---------------------------------------------------------
+     RENDER: BOOKING MODAL
+  --------------------------------------------------------- */
+  function renderBookModal() {
+    const o = offerOf(bookCtx.offerId);
+    if (!o) { closeModal(); return; }
+    const m = member(o.mentorId);
+    const bal = walletStats(S.currentMemberId).balance;
+
+    if (bookCtx.done) {
+      const b = bookCtx.done;
+      $('#modalBody').innerHTML =
+        '<div class="success-box"><div class="tick">✓</div><h3 style="padding:0">Booking confirmed</h3>' +
+        '<p class="muted">' + plural(b.cost, 'credit') + ' were deducted from your wallet.</p></div>' +
+        '<dl class="kv">' +
+          '<dt>Booking ID</dt><dd class="mono">' + b.id + '</dd>' +
+          '<dt>Skill</dt><dd>' + esc(b.title) + '</dd>' +
+          '<dt>Mentor</dt><dd>' + esc(mentorName(b.mentorId)) + '</dd>' +
+          '<dt>When</dt><dd>' + fmtDateTime(b.start) + '</dd>' +
+          '<dt>Duration</dt><dd>' + b.duration + ' minutes</dd>' +
+          '<dt>New balance</dt><dd>' + walletStats(S.currentMemberId).balance + ' credits</dd>' +
+        '</dl>' +
+        '<div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Close</button>' +
+        '<button class="btn btn-primary" data-action="go-sessions">View my sessions</button></div>';
+      return;
+    }
+
+    const future = o.slots.filter(s => s.start > Date.now()).sort((a, b) => a.start - b.start);
+    const groups = [];
+    future.forEach(s => {
+      const label = fmtDay(s.start);
+      let g = groups.find(x => x.label === label);
+      if (!g) { g = { label, slots: [] }; groups.push(g); }
+      g.slots.push(s);
+    });
+    const slotsHtml = groups.length ? groups.map(g =>
+      '<div class="day-label">' + g.label + '</div><div class="slot-grid">' +
+      g.slots.map(s => {
+        const taken = !!s.bookingId;
+        return '<button type="button" class="slot' + (taken ? ' taken' : '') + (bookCtx.slotId === s.id ? ' selected' : '') +
+          '" data-action="pick-slot" data-id="' + s.id + '">' + fmtTime(s.start) + '<small>' + (taken ? 'Booked' : 'Open') + '</small></button>';
+      }).join('') + '</div>').join('') : '<p class="muted">No upcoming slots are available for this offer.</p>';
+
+    $('#modalBody').innerHTML =
+      '<h3>' + esc(o.title) + '</h3>' +
+      '<div class="sub">' + avatar(m, true) + esc(m.name) + ' · <span class="badge cat">' + esc(o.category) + '</span> <span class="badge lvl-' + o.level + '">' + o.level + '</span></div>' +
+      '<div class="summary">' +
+        '<div class="meta"><b>' + o.duration + ' min</b><span>Duration</span></div>' +
+        '<div class="meta cost"><b>' + o.cost + ' cr</b><span>Cost</span></div>' +
+        '<div class="meta"><b>' + bal + ' cr</b><span>Your balance</span></div>' +
+      '</div>' +
+      '<b>Choose a time slot</b>' + slotsHtml +
+      (bookCtx.error ? '<div class="inline-error" role="alert">' + esc(bookCtx.error) + '</div>' : '') +
+      '<div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Cancel</button>' +
+      '<button class="btn btn-primary" data-action="confirm-book">Confirm booking (' + o.cost + ' cr)</button></div>';
+  }
+
+  /* ---------------------------------------------------------
+     RENDER: WALLET
+  --------------------------------------------------------- */
+  function renderWallet() {
+    const m = current();
+    const w = walletStats(m.id);
+    $('#walletOwner').textContent = m.name + "'s credit wallet";
+    $('#walletStats').innerHTML = [
+      ['Current balance', w.balance, 'credits available', '#10b9a0'],
+      ['Total earned', w.earned, 'from mentoring', '#17a56b'],
+      ['Total spent', w.spent, 'on bookings', '#e5484d'],
+      ['Total refunds', w.refunds, 'from cancellations', '#f2a20c']
+    ].map(s => '<div class="stat" style="--c:' + s[3] + '"><div class="label">' + s[0] + '</div><div class="value">' + s[1] + ' <small>cr</small></div><div class="sub">' + s[2] + '</div></div>').join('');
+
+    const check = START_CREDITS + w.earned + w.refunds - w.spent === w.balance;
+    $('#walletFormula').innerHTML =
+      '<span class="eq">Balance = ' + START_CREDITS + ' (start) + ' + w.earned + ' (earnings) + ' + w.refunds + ' (refunds) − ' + w.spent + ' (bookings) = ' + w.balance + '</span>' +
+      '<span class="' + (check ? 'ok-tag' : 'bad-tag') + '">' + (check ? 'Ledger balanced ✓' : 'Mismatch') + '</span>';
+
+    let tx = S.transactions.filter(t => t.memberId === m.id).sort((a, b) => b.ts - a.ts || b.id.localeCompare(a.id));
+    if (txType !== 'All') tx = tx.filter(t => t.type === txType);
+    $('#txBody').innerHTML = tx.map(t => {
+      const sign = t.type === 'Booking' ? '−' : '+';
+      return '<tr>' +
+        '<td data-label="Transaction ID" class="mono">' + t.id + '</td>' +
+        '<td data-label="Date &amp; time">' + fmtFull(t.ts) + '</td>' +
+        '<td data-label="Type"><span class="badge tx-' + t.type + '">' + t.type + '</span></td>' +
+        '<td data-label="Credits" class="num ' + (t.type === 'Booking' ? 'neg' : 'pos') + '">' + sign + t.amount + '</td>' +
+        '<td data-label="Booking ID" class="mono">' + (t.bookingId || '—') + '</td>' +
+        '<td data-label="Description">' + esc(t.description) + '</td></tr>';
+    }).join('');
+    $('#txEmpty').hidden = tx.length > 0;
+    $('#txFilter').value = txType;
+  }
+
+  /* ---------------------------------------------------------
+     RENDER: MY SESSIONS
+  --------------------------------------------------------- */
+  function renderSessions() {
+    const m = current();
+    $('#sessionsOwner').textContent = "Sessions booked by " + m.name;
+    const all = S.bookings.filter(b => b.learnerId === m.id).sort((a, b) => b.start - a.start);
+    const counts = { All: all.length, Booked: 0, Completed: 0, Cancelled: 0 };
+    all.forEach(b => counts[b.status]++);
+    $('#sessionTabs').innerHTML = ['All', 'Booked', 'Completed', 'Cancelled'].map(t =>
+      '<button class="tab' + (sessionTab === t ? ' active' : '') + '" data-action="tab" data-id="' + t + '">' + t + '<em>' + counts[t] + '</em></button>').join('');
+
+    const list = sessionTab === 'All' ? all : all.filter(b => b.status === sessionTab);
+    $('#sessionsBody').innerHTML = list.map(b => {
+      let actions = '<span class="muted">—</span>';
+      if (b.status === 'Booked') {
+        actions = '<div class="actions"><button class="btn btn-danger sm" data-action="cancel-ask" data-id="' + b.id + '">Cancel</button>' +
+          '<button class="btn btn-ok sm" data-action="complete" data-id="' + b.id + '" title="Demo shortcut: marks the session as finished">Mark completed</button></div>';
+      } else if (b.status === 'Completed') {
+        if (b.rating) actions = '<span class="stars">' + '★'.repeat(b.rating) + '</span><span class="small-note">You rated ' + b.rating + '/5</span>';
+        else actions = '<span class="rate" aria-label="Rate this session">' + [1, 2, 3, 4, 5].map(n => '<button data-action="rate" data-id="' + b.id + '" data-value="' + n + '" aria-label="' + n + ' stars">★</button>').join('') + '</span><span class="small-note">Rate this session</span>';
+      }
+      const paid = b.status === 'Cancelled'
+        ? b.cost + '<span class="small-note">refunded ' + b.refund + '</span>' : b.cost;
+      return '<tr>' +
+        '<td data-label="Booking ID" class="mono">' + b.id + '</td>' +
+        '<td data-label="Skill"><b>' + esc(b.title) + '</b></td>' +
+        '<td data-label="Mentor">' + esc(mentorName(b.mentorId)) + '</td>' +
+        '<td data-label="Date &amp; time">' + fmtDateTime(b.start) + (b.status === 'Booked' ? '<span class="small-note">' + fmtIn(b.start - Date.now()) + '</span>' : '') + '</td>' +
+        '<td data-label="Duration">' + b.duration + ' min</td>' +
+        '<td data-label="Credits paid" class="num">' + paid + '</td>' +
+        '<td data-label="Status"><span class="badge st-' + b.status + '">' + b.status + '</span></td>' +
+        '<td data-label="Actions">' + actions + '</td></tr>';
+    }).join('');
+    const empty = $('#sessionsEmpty');
+    empty.hidden = list.length > 0;
+    empty.innerHTML = all.length ? 'No ' + sessionTab.toLowerCase() + ' sessions.' : 'You have no sessions yet. Visit the <b>Skill Marketplace</b> to book your first one.';
+  }
+
+  /* ---------------------------------------------------------
+     RENDER: MENTOR DESK
+  --------------------------------------------------------- */
+  function renderMentor() {
+    const m = current();
+    $('#mentorOwner').textContent = m.name + "'s mentor desk: your offers, bookings and earnings";
+    const mine = S.offers.filter(o => o.mentorId === m.id);
+    const incoming = S.bookings.filter(b => b.mentorId === m.id).sort((a, b) => b.start - a.start);
+    const w = walletStats(m.id);
+    const taught = incoming.filter(b => b.status === 'Completed').length;
+    const upcoming = incoming.filter(b => b.status === 'Booked').length;
+    const rated = mine.filter(o => o.ratingCount);
+    const overall = rated.length ? rated.reduce((a, o) => a + avgRating(o), 0) / rated.length : 0;
+
+    $('#mentorStats').innerHTML = [
+      ['My offers', mine.length, 'published', '#5b4bff'],
+      ['Upcoming sessions', upcoming, 'waiting to be taught', '#f2a20c'],
+      ['Sessions taught', taught, 'completed', '#17a56b'],
+      ['Credits earned', w.earned, 'from mentoring', '#10b9a0'],
+      ['Average rating', rated.length ? overall.toFixed(1) : '—', 'across my offers', '#e0559b']
+    ].map(s => '<div class="stat" style="--c:' + s[3] + '"><div class="label">' + s[0] + '</div><div class="value">' + s[1] + '</div><div class="sub">' + s[2] + '</div></div>').join('');
+
+    $('#myOffersBody').innerHTML = mine.map(o => {
+      const open = openSlotCount(o);
+      return '<tr>' +
+        '<td data-label="Skill"><b>' + esc(o.title) + '</b><span class="small-note">' + esc(o.category) + '</span></td>' +
+        '<td data-label="Level"><span class="badge lvl-' + o.level + '">' + o.level + '</span></td>' +
+        '<td data-label="Duration">' + o.duration + ' min</td>' +
+        '<td data-label="Cost" class="num">' + o.cost + ' cr</td>' +
+        '<td data-label="Rating">' + (o.ratingCount ? avgRating(o).toFixed(1) + ' ★ <span class="muted">(' + o.ratingCount + ')</span>' : '<span class="muted">No ratings</span>') + '</td>' +
+        '<td data-label="Slots">' + (open ? open + ' open / ' + o.slots.length : '<b class="neg">FULLY BOOKED</b>') + '</td></tr>';
+    }).join('');
+    $('#myOffersEmpty').hidden = mine.length > 0;
+
+    $('#incomingBody').innerHTML = incoming.map(b =>
+      '<tr>' +
+        '<td data-label="Booking ID" class="mono">' + b.id + '</td>' +
+        '<td data-label="Learner">' + esc(mentorName(b.learnerId)) + '</td>' +
+        '<td data-label="Skill">' + esc(b.title) + '</td>' +
+        '<td data-label="Date &amp; time">' + fmtDateTime(b.start) + '</td>' +
+        '<td data-label="Credits" class="num">' + b.cost + '</td>' +
+        '<td data-label="Status"><span class="badge st-' + b.status + '">' + b.status + '</span></td>' +
+        '<td data-label="Actions">' + (b.status === 'Booked'
+          ? '<button class="btn btn-ok sm" data-action="complete" data-id="' + b.id + '">Mark completed</button>'
+          : '<span class="muted">—</span>') + '</td></tr>').join('');
+    $('#incomingEmpty').hidden = incoming.length > 0;
+
+    renderDraftSlots();
+  }
+
+  function renderDraftSlots() {
+    const sorted = draftSlots.slice().sort((a, b) => a - b);
+    $('#slotList').innerHTML = sorted.length
+      ? sorted.map(ts => '<span class="chip">' + fmtDateTime(ts) + '<button type="button" data-action="remove-slot" data-id="' + ts + '" aria-label="Remove slot">×</button></span>').join('')
+      : '<span class="muted" style="font-size:13px">No slots added yet.</span>';
+  }
+
+  /* ---------------------------------------------------------
+     RENDER ALL / NAVIGATION
+  --------------------------------------------------------- */
+  function renderAll() {
+    renderTopbar();
+    renderHome();
+    renderMarket();
+    renderWallet();
+    renderSessions();
+    renderMentor();
+  }
+
+  function setPage(p) {
+    if (!PAGE_TITLES[p]) p = 'home';
+    page = p;
+    $$('.page').forEach(el => el.classList.toggle('active', el.id === 'page-' + p));
+    $$('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === p));
+    $('#pageTitle').textContent = PAGE_TITLES[p];
+    closeSidebar();
+    try { history.replaceState(null, '', '#' + p); } catch (e) { /* file:// quirks */ }
+    window.scrollTo({ top: 0 });
+    renderAll();
+  }
+  function closeSidebar() { $('#sidebar').classList.remove('open'); $('#scrim').classList.remove('show'); }
+
+  /* ---------------------------------------------------------
+     MENTOR FORM: SLOTS
+  --------------------------------------------------------- */
+  function slotClashesDraft(ts, dur) {
+    const mid = S.currentMemberId;
+    const end = ts + dur * MIN;
+    if (draftSlots.some(d => d < end && ts < d + dur * MIN)) return 'That time overlaps with a slot you already added.';
+    const clash = S.offers.some(o => o.mentorId === mid && o.slots.some(s => s.start < end && ts < s.start + o.duration * MIN));
+    if (clash) return 'You already have another offered slot at that time.';
+    return '';
+  }
+
+  function addSlot() {
+    const val = $('#slotInput').value;
+    if (!val) return toast('error', 'Pick a date and time', 'Choose a slot before adding it.');
+    const ts = new Date(val).getTime();
+    const dur = parseInt($('#offDuration').value, 10);
+    if (isNaN(ts)) return toast('error', 'Invalid date', 'That date and time is not valid.');
+    if (ts <= Date.now()) return toast('error', 'Slot is in the past', 'Choose a future time.');
+    if (ts > Date.now() + 7 * DAY) return toast('error', 'Too far ahead', 'Slots must be within the next 7 days.');
+    const clash = slotClashesDraft(ts, dur);
+    if (clash) return toast('error', 'Slot not added', clash);
+    draftSlots.push(ts);
+    $('#slotInput').value = '';
+    renderDraftSlots();
+  }
+
+  function autoSlots() {
+    const dur = parseInt($('#offDuration').value, 10);
+    draftSlots = [];
+    const base = new Date(); base.setHours(0, 0, 0, 0);
+    for (let k = 0; k < 4; k++) {
+      const d = new Date(base); d.setDate(d.getDate() + 1 + k * 2); d.setHours(10 + k, 0, 0, 0);
+      let t = d.getTime(), guard = 0;
+      while (slotClashesDraft(t, dur) && guard++ < 24) t += 30 * MIN;
+      if (t <= Date.now() + 7 * DAY) draftSlots.push(t);
+    }
+    renderDraftSlots();
+  }
+
+  /* ---------------------------------------------------------
+     EVENTS
+  --------------------------------------------------------- */
+  function onAction(el) {
+    const a = el.dataset.action, id = el.dataset.id;
+    switch (a) {
+      case 'nav': setPage(el.dataset.page); break;
+      case 'toggle-sidebar':
+        $('#sidebar').classList.toggle('open');
+        $('#scrim').classList.toggle('show', $('#sidebar').classList.contains('open'));
+        break;
+
+      case 'save-roll': {
+        const v = $('#rollInput').value.trim();
+        if (!v) { toast('error', 'Roll number required', 'Please enter your student roll number.'); return; }
+        S.rollNo = v; save(); renderAll();
+        toast('success', 'Roll number saved', 'Your roll number is now ' + v + '.');
+        break;
+      }
+      case 'reset-data':
+        if (confirm('Reset all demo data? This clears every booking and transaction.')) {
+          seed(); draftSlots = []; sessionTab = 'All'; txType = 'All';
+          renderAll(); toast('info', 'Demo data reset', 'Fresh members, offers and wallets are loaded.');
+        }
+        break;
+
+      case 'clear-filters':
+        Object.assign(F, { q: '', category: 'all', level: 'all', sort: 'default', available: false });
+        $('#searchInput').value = ''; $('#categoryFilter').value = 'all'; $('#levelFilter').value = 'all';
+        $('#sortSelect').value = 'default'; $('#availableOnly').checked = false;
+        renderMarket();
+        break;
+
+      case 'blocked':
+        if (el.dataset.reason === 'own') toast('error', 'Cannot book', 'You cannot book your own offer.');
+        else toast('error', 'Fully booked', 'This offer has no open slots left.');
+        break;
+
+      case 'open-book':
+        bookCtx = { offerId: id, slotId: null, error: '', done: null };
+        renderBookModal(); $('#modal').hidden = false;
+        break;
+      case 'pick-slot':
+        if (bookCtx) { bookCtx.slotId = id; bookCtx.error = ''; renderBookModal(); }
+        break;
+      case 'confirm-book': {
+        if (!bookCtx) return;
+        if (!bookCtx.slotId) { bookCtx.error = 'Please select a time slot before confirming.'; renderBookModal(); toast('error', 'Booking failed', bookCtx.error); return; }
+        const res = bookSession(S.currentMemberId, bookCtx.offerId, bookCtx.slotId);
+        if (!res.ok) { bookCtx.error = res.msg; renderBookModal(); toast('error', 'Booking failed', res.msg); return; }
+        bookCtx.done = res.booking; bookCtx.error = '';
+        renderBookModal(); renderAll();
+        toast('success', 'Booking confirmed', res.booking.id + ' · ' + plural(res.booking.cost, 'credit') + ' deducted.');
+        break;
+      }
+      case 'go-sessions': closeModal(); setPage('sessions'); break;
+      case 'close-modal': closeModal(); break;
+
+      case 'tab': sessionTab = id; renderSessions(); break;
+
+      case 'cancel-ask': {
+        const b = S.bookings.find(x => x.id === id);
+        if (!b) return;
+        if (b.status !== 'Booked') { toast('error', 'Cannot cancel', b.status === 'Completed' ? 'Completed sessions cannot be cancelled.' : 'This session is already cancelled.'); return; }
+        const r = refundFor(b);
+        cancelCtx = id;
+        openModal(
+          '<h3>Cancel this session?</h3>' +
+          '<p class="sub">' + esc(b.title) + ' · ' + fmtDateTime(b.start) + ' (' + fmtIn(b.start - Date.now()) + ')</p>' +
+          '<div class="refund-note ' + (r.full ? 'full' : '') + '">' +
+            (r.full ? 'You are cancelling at least 2 hours before the start, so you get a <b>100% refund</b>: ' + plural(r.amount, 'credit') + '.'
+                    : 'You are cancelling less than 2 hours before the start, so you get a <b>50% refund (rounded down)</b>: ' + plural(r.amount, 'credit') + ' of ' + b.cost + '.') +
+          '</div>' +
+          '<div class="modal-actions"><button class="btn btn-ghost" data-action="close-modal">Keep session</button>' +
+          '<button class="btn btn-danger" data-action="cancel-confirm">Cancel session</button></div>');
+        break;
+      }
+      case 'cancel-confirm': {
+        const res = cancelBooking(cancelCtx);
+        closeModal();
+        if (!res.ok) { toast('error', 'Cancellation failed', res.msg); return; }
+        renderAll();
+        toast('success', 'Session cancelled', res.refund.amount > 0
+          ? plural(res.refund.amount, 'credit') + ' refunded (' + (res.refund.full ? '100%' : '50%') + '). The slot is free again.'
+          : 'No credits were refundable for this session. The slot is free again.');
+        break;
+      }
+
+      case 'complete': {
+        const res = completeBooking(id);
+        if (!res.ok) { toast('error', 'Cannot complete', res.msg); return; }
+        renderAll();
+        toast('success', 'Session completed', mentorName(res.booking.mentorId) + ' earned ' + plural(res.booking.cost, 'credit') + '. The learner can now rate it.');
+        break;
+      }
+      case 'rate': {
+        const res = rateBooking(id, parseInt(el.dataset.value, 10));
+        if (!res.ok) { toast('error', 'Rating failed', res.msg); return; }
+        renderAll();
+        toast('success', 'Thanks for rating', 'The offer\'s average rating has been updated.');
+        break;
+      }
+
+      case 'add-slot': addSlot(); break;
+      case 'auto-slots': autoSlots(); break;
+      case 'remove-slot':
+        draftSlots = draftSlots.filter(t => String(t) !== id);
+        renderDraftSlots();
+        break;
+    }
+  }
+
+  function bindEvents() {
+    document.addEventListener('click', e => {
+      if (e.target.id === 'modal') { closeModal(); return; }
+      const el = e.target.closest('[data-action]');
+      if (el) onAction(el);
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !$('#modal').hidden) closeModal();
+    });
+
+    $('#memberSelect').addEventListener('change', e => {
+      S.currentMemberId = e.target.value; save();
+      closeModal();
+      renderAll();
+      toast('info', 'Switched to ' + current().name, 'Wallet, sessions and mentor desk updated.');
+    });
+
+    // Roll number (Enter key or leaving the field also saves)
+    const roll = $('#rollInput');
+    roll.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); onAction($('[data-action="save-roll"]')); } });
+
+    // Marketplace filters
+    $('#searchInput').addEventListener('input', e => { F.q = e.target.value; renderMarket(); });
+    $('#categoryFilter').addEventListener('change', e => { F.category = e.target.value; renderMarket(); });
+    $('#levelFilter').addEventListener('change', e => { F.level = e.target.value; renderMarket(); });
+    $('#sortSelect').addEventListener('change', e => { F.sort = e.target.value; renderMarket(); });
+    $('#availableOnly').addEventListener('change', e => { F.available = e.target.checked; renderMarket(); });
+
+    $('#txFilter').addEventListener('change', e => { txType = e.target.value; renderWallet(); });
+
+    $('#offDuration').addEventListener('change', () => { draftSlots = []; renderDraftSlots(); });
+
+    $('#offerForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const res = createOffer({
+        title: $('#offTitle').value,
+        category: $('#offCategory').value,
+        level: $('#offLevel').value,
+        duration: parseInt($('#offDuration').value, 10),
+        cost: parseInt($('#offCost').value, 10)
+      });
+      if (!res.ok) { toast('error', 'Offer not published', res.msg); return; }
+      $('#offerForm').reset(); $('#offCost').value = '3';
+      draftSlots = [];
+      renderAll();
+      toast('success', 'Offer published', '"' + res.offer.title + '" is now live in the marketplace.');
+    });
+
+    window.addEventListener('hashchange', () => {
+      const p = location.hash.replace('#', '');
+      if (PAGE_TITLES[p] && p !== page) setPage(p);
+    });
+    // Keep "starts in…" labels and open-slot counts fresh
+    setInterval(() => { if (!$('#modal').hidden) return; renderSessions(); renderMarket(); }, 60 * 1000);
+  }
+
+  /* ---------------------------------------------------------
+     INIT
+  --------------------------------------------------------- */
+  function init() {
+    S = load();
+    if (!member(S.currentMemberId)) S.currentMemberId = S.members[0].id;
+
+    $('#categoryFilter').innerHTML = '<option value="all">All categories</option>' + CATEGORIES.map(c => '<option>' + c + '</option>').join('');
+    $('#levelFilter').innerHTML = '<option value="all">All levels</option>' + LEVELS.map(l => '<option>' + l + '</option>').join('');
+    $('#offCategory').innerHTML = CATEGORIES.map(c => '<option>' + c + '</option>').join('');
+    $('#offLevel').innerHTML = LEVELS.map(l => '<option>' + l + '</option>').join('');
+    $('#slotInput').min = toLocalInput(Date.now());
+    $('#slotInput').max = toLocalInput(Date.now() + 7 * DAY);
+
+    bindEvents();
+    const start = location.hash.replace('#', '');
+    setPage(PAGE_TITLES[start] ? start : 'home');
+  }
+
+  init();
+})();
+
+</script>
+</body>
+</html>
