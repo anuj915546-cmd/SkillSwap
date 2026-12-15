@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SkillSwap – Peer Skill Exchange &amp; Time-Credit Platform</title>
+  <title>SkillSwap</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -446,13 +446,9 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
           </div>
 
           <div class="roll-card">
-            <label for="rollInput">Student Roll Number</label>
-            <div class="roll-display" id="rollDisplay">—</div>
-            <div class="roll-edit">
-              <input id="rollInput" type="text" maxlength="20" placeholder="Enter your roll number" autocomplete="off">
-              <button class="btn btn-primary" data-action="save-roll">Save</button>
-            </div>
-            <small>Editable at any time. Saved in this browser.</small>
+            <label>Student Roll Number</label>
+            <div class="roll-display" id="rollDisplay">2601030135</div>
+            <small>Fixed for every visitor, on every device.</small>
           </div>
         </div>
 
@@ -621,7 +617,7 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
             </div>
 
             <div class="field">
-              <label for="slotInput">Available time slots (within the next 7 days, at least 2)</label>
+              <label for="slotInput">Available time slots (within the next 7 days, at least 1)</label>
               <div class="slot-add">
                 <input id="slotInput" type="datetime-local">
                 <button type="button" class="btn btn-ghost" data-action="add-slot">Add slot</button>
@@ -684,6 +680,7 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
      CONSTANTS
   --------------------------------------------------------- */
   const KEY = 'skillswap.v2';
+  const ROLL_NUMBER = '2601030135';               // permanent: not stored in LocalStorage
   const START_CREDITS = 10;
   const MAX_ACTIVE = 3;
   const MIN = 60 * 1000;
@@ -800,10 +797,8 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
   }
 
   function seed() {
-    const keepRoll = S && S.rollNo ? S.rollNo : '';
     S = {
       version: 2,
-      rollNo: keepRoll,
       currentMemberId: 'm1',
       members: MEMBERS.map(m => Object.assign({}, m)),
       offers: [], bookings: [], transactions: [],
@@ -956,6 +951,9 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
     if (!b) return fail('Booking not found.');
     if (b.status === 'Completed') return fail('This session is already completed.');
     if (b.status === 'Cancelled') return fail('Cancelled sessions cannot be completed.');
+    if (b.status !== 'Booked') return fail('Only booked sessions can be completed.');
+    if (b.mentorId !== S.currentMemberId) return fail('Only the mentor who owns this booking (' + mentorName(b.mentorId) + ') can mark it as completed.');
+    if (b.start > Date.now()) return fail('This session has not started yet (' + fmtDateTime(b.start) + '). It can be marked completed only after its start time.');
     b.status = 'Completed';
     b.completedAt = Date.now();
     addTx(b.mentorId, 'Earning', b.cost, b.id, 'Earned for teaching "' + b.title + '" to ' + mentorName(b.learnerId));
@@ -966,6 +964,7 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
   function rateBooking(id, value) {
     const b = S.bookings.find(x => x.id === id);
     if (!b) return fail('Booking not found.');
+    if (b.learnerId !== S.currentMemberId) return fail('Only the learner who booked this session can rate it.');
     if (b.status !== 'Completed') return fail('You can rate a session only after it is completed.');
     if (b.rating) return fail('You have already rated this session.');
     if (!Number.isInteger(value) || value < 1 || value > 5) return fail('Rating must be a whole number from 1 to 5.');
@@ -983,7 +982,25 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
     if (!LEVELS.includes(data.level)) return fail('Please choose a level.');
     if (![30, 60].includes(data.duration)) return fail('Duration must be 30 or 60 minutes.');
     if (!(data.cost >= 1 && data.cost <= 5)) return fail('Credit cost must be between 1 and 5.');
-    if (draftSlots.length < 2) return fail('Add at least 2 available time slots.');
+    if (!Array.isArray(draftSlots) || draftSlots.length < 1) return fail('Add at least 1 available time slot.');
+    const nowTs = Date.now();
+    const seen = new Set();
+    for (const ts of draftSlots) {
+      if (typeof ts !== 'number' || !Number.isFinite(ts)) return fail('One of the time slots is invalid. Remove it and add it again.');
+      if (ts <= nowTs) return fail('The slot on ' + fmtDateTime(ts) + ' is in the past. Slots must be in the future.');
+      if (ts > nowTs + 7 * DAY) return fail('The slot on ' + fmtDateTime(ts) + ' is more than 7 days ahead. Slots must be within the next 7 days.');
+      if (seen.has(ts)) return fail('Duplicate slot: ' + fmtDateTime(ts) + ' was added more than once.');
+      seen.add(ts);
+    }
+    const ordered = draftSlots.slice().sort((a, b) => a - b);
+    for (let i = 1; i < ordered.length; i++) {
+      if (ordered[i] < ordered[i - 1] + data.duration * MIN) return fail('Slots at ' + fmtDateTime(ordered[i - 1]) + ' and ' + fmtDateTime(ordered[i]) + ' overlap.');
+    }
+    const myOffers = S.offers.filter(o => o.mentorId === S.currentMemberId);
+    for (const ts of ordered) {
+      const end = ts + data.duration * MIN;
+      if (myOffers.some(o => o.slots.some(s => s.start < end && ts < s.start + o.duration * MIN))) return fail('You already have another offered slot at ' + fmtDateTime(ts) + '.');
+    }
     S.counters.offer++;
     const offer = {
       id: 'o' + S.counters.offer, title: t, mentorId: S.currentMemberId, category: data.category,
@@ -1031,7 +1048,7 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
       const pill = $('#balancePill');
       pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump');
     }
-    $('#rollChip').innerHTML = 'Roll No: <b>' + (S.rollNo ? esc(S.rollNo) : 'not set') + '</b>';
+    $('#rollChip').innerHTML = 'Roll No: <b>' + esc(ROLL_NUMBER) + '</b>';
     $('#pageTitle').textContent = PAGE_TITLES[page];
   }
 
@@ -1039,10 +1056,7 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
      RENDER: HOME
   --------------------------------------------------------- */
   function renderHome() {
-    const rd = $('#rollDisplay');
-    rd.textContent = S.rollNo || 'Not set yet';
-    rd.classList.toggle('empty-roll', !S.rollNo);
-    if (document.activeElement !== $('#rollInput')) $('#rollInput').value = S.rollNo;
+    $('#rollDisplay').textContent = ROLL_NUMBER;
 
     const totalOpen = S.offers.reduce((a, o) => a + openSlotCount(o), 0);
     const activeAll = S.bookings.filter(b => b.status === 'Booked').length;
@@ -1222,8 +1236,7 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
     $('#sessionsBody').innerHTML = list.map(b => {
       let actions = '<span class="muted">—</span>';
       if (b.status === 'Booked') {
-        actions = '<div class="actions"><button class="btn btn-danger sm" data-action="cancel-ask" data-id="' + b.id + '">Cancel</button>' +
-          '<button class="btn btn-ok sm" data-action="complete" data-id="' + b.id + '" title="Demo shortcut: marks the session as finished">Mark completed</button></div>';
+        actions = '<div class="actions"><button class="btn btn-danger sm" data-action="cancel-ask" data-id="' + b.id + '">Cancel</button></div>';
       } else if (b.status === 'Completed') {
         if (b.rating) actions = '<span class="stars">' + '★'.repeat(b.rating) + '</span><span class="small-note">You rated ' + b.rating + '/5</span>';
         else actions = '<span class="rate" aria-label="Rate this session">' + [1, 2, 3, 4, 5].map(n => '<button data-action="rate" data-id="' + b.id + '" data-value="' + n + '" aria-label="' + n + ' stars">★</button>').join('') + '</span><span class="small-note">Rate this session</span>';
@@ -1252,7 +1265,7 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
     const m = current();
     $('#mentorOwner').textContent = m.name + "'s mentor desk: your offers, bookings and earnings";
     const mine = S.offers.filter(o => o.mentorId === m.id);
-    const incoming = S.bookings.filter(b => b.mentorId === m.id).sort((a, b) => b.start - a.start);
+    const incoming = S.bookings.filter(b => b.mentorId === m.id).sort((a, b) => a.start - b.start);
     const w = walletStats(m.id);
     const taught = incoming.filter(b => b.status === 'Completed').length;
     const upcoming = incoming.filter(b => b.status === 'Booked').length;
@@ -1333,6 +1346,7 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
   function slotClashesDraft(ts, dur) {
     const mid = S.currentMemberId;
     const end = ts + dur * MIN;
+    if (draftSlots.includes(ts)) return 'This slot has already been added.';
     if (draftSlots.some(d => d < end && ts < d + dur * MIN)) return 'That time overlaps with a slot you already added.';
     const clash = S.offers.some(o => o.mentorId === mid && o.slots.some(s => s.start < end && ts < s.start + o.duration * MIN));
     if (clash) return 'You already have another offered slot at that time.';
@@ -1379,13 +1393,6 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
         $('#scrim').classList.toggle('show', $('#sidebar').classList.contains('open'));
         break;
 
-      case 'save-roll': {
-        const v = $('#rollInput').value.trim();
-        if (!v) { toast('error', 'Roll number required', 'Please enter your student roll number.'); return; }
-        S.rollNo = v; save(); renderAll();
-        toast('success', 'Roll number saved', 'Your roll number is now ' + v + '.');
-        break;
-      }
       case 'reset-data':
         if (confirm('Reset all demo data? This clears every booking and transaction.')) {
           seed(); draftSlots = []; sessionTab = 'All'; txType = 'All';
@@ -1495,10 +1502,6 @@ input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px 
       renderAll();
       toast('info', 'Switched to ' + current().name, 'Wallet, sessions and mentor desk updated.');
     });
-
-    // Roll number (Enter key or leaving the field also saves)
-    const roll = $('#rollInput');
-    roll.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); onAction($('[data-action="save-roll"]')); } });
 
     // Marketplace filters
     $('#searchInput').addEventListener('input', e => { F.q = e.target.value; renderMarket(); });
